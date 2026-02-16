@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>宇宇，新年快乐 💕</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{
+  width:100%;height:100%;overflow:hidden;
+  font-family:'ZCOOL XiaoWei','PingFang SC','Microsoft YaHei',serif;
+  background:#120808;color:#fff;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+
+/* ========== Scene System ========== */
+.scene{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;
+  transition:opacity 1.2s ease,transform 1.2s ease;
+  transform:scale(0.96);z-index:1;padding:2rem;
+}
+.scene.active{opacity:1;visibility:visible;transform:scale(1);z-index:10;}
+.scene.leaving{opacity:0;transform:scale(1.04);z-index:5;}
+
+#mainCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:100;pointer-events:none;}
+
+/* Stars */
+.stars-bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+.star{position:absolute;border-radius:50%;animation:twinkle linear infinite;}
+@keyframes twinkle{0%,100%{opacity:0.1;}50%{opacity:0.8;}}
+
+/* Petals */
+.petals-layer{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:50;overflow:hidden;}
+.petal{position:absolute;top:-30px;border-radius:50% 0 50% 0;opacity:0;animation:petalDrift linear infinite;}
+@keyframes petalDrift{
+  0%{transform:translateY(0) rotate(0deg) translateX(0);opacity:0;}
+  5%{opacity:0.55;}
+  50%{transform:translateY(50vh) rotate(180deg) translateX(35px);}
+  95%{opacity:0.2;}
+  100%{transform:translateY(110vh) rotate(360deg) translateX(-25px);opacity:0;}
+}
+
+/* Common */
+@keyframes shimmer{0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(25px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeLoop{0%,100%{opacity:0.2;}50%{opacity:0.55;}}
+@keyframes softFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.scene-nav{
+  position:absolute;bottom:2rem;
+  font-family:'ZCOOL KuaiLe',cursive;font-size:0.8rem;
+  color:rgba(255,220,180,0.35);animation:fadeLoop 2s ease-in-out infinite;letter-spacing:0.1em;
+}
+
+/* ========== Scene 0: Gift Box ========== */
+.scene0{
+  background:radial-gradient(ellipse at 50% 60%,#2a1018 0%,#1a0a10 50%,#120808 100%);
+  cursor:pointer;
+}
+.gift-wrapper{position:relative;width:140px;height:160px;margin-bottom:2rem;}
+
+/* Box body */
+.gift-box{
+  position:absolute;bottom:0;left:0;
+  width:140px;height:100px;
+  background:linear-gradient(160deg,#c0392b,#e74c3c);
+  border-radius:6px;
+  box-shadow:0 10px 40px rgba(180,30,30,0.4);
+}
+.gift-box::before{
+  content:'';position:absolute;
+  left:50%;top:0;transform:translateX(-50%);
+  width:24px;height:100%;
+  background:linear-gradient(180deg,#ffd700,#f0c030);
+  border-radius:2px;
+}
+.gift-box::after{
+  content:'';position:absolute;
+  left:0;top:50%;transform:translateY(-50%);
+  width:100%;height:24px;
+  background:linear-gradient(90deg,#ffd700,#f0c030);
+  border-radius:2px;
+}
+
+/* Box lid */
+.gift-lid{
+  position:absolute;bottom:95px;left:-8px;
+  width:156px;height:35px;
+  background:linear-gradient(160deg,#d44637,#ef5350);
+  border-radius:6px 6px 3px 3px;
+  box-shadow:0 4px 15px rgba(180,30,30,0.3);
+  transition:all 1s cubic-bezier(0.4,0,0.2,1);
+  transform-origin:left bottom;
+  z-index:2;
+}
+.gift-lid::before{
+  content:'';position:absolute;
+  left:50%;top:0;transform:translateX(-50%);
+  width:28px;height:100%;
+  background:linear-gradient(180deg,#ffd700,#f0c030);
+  border-radius:2px;
+}
+
+/* Ribbon bow */
+.gift-bow{
+  position:absolute;bottom:120px;left:50%;transform:translateX(-50%);
+  z-index:3;
+  transition:all 1s cubic-bezier(0.4,0,0.2,1);
+}
+.bow-loop{
+  position:relative;width:60px;height:30px;
+}
+.bow-loop::before,.bow-loop::after{
+  content:'';position:absolute;top:0;
+  width:30px;height:30px;
+  border-radius:50% 50% 50% 50%;
+  background:linear-gradient(135deg,#ffd700,#f0c030);
+}
+.bow-loop::before{left:0;transform:rotate(-20deg);}
+.bow-loop::after{right:0;transform:rotate(20deg);}
+.bow-center{
+  position:absolute;top:18px;left:50%;transform:translateX(-50%);
+  width:14px;height:14px;border-radius:50%;
+  background:#ffd700;z-index:1;
+}
+
+/* Gift open animation */
+.gift-wrapper.opened .gift-lid{
+  transform:rotate(-120deg) translateY(-20px);
+  opacity:0.5;
+}
+.gift-wrapper.opened .gift-bow{
+  transform:translateX(-50%) translateY(-60px) scale(1.5);
+  opacity:0;
+}
+
+/* Glow burst on open */
+.gift-glow{
+  position:absolute;top:10%;left:50%;
+  width:0;height:0;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(255,215,0,0.6),rgba(255,140,80,0.3),transparent);
+  transform:translateX(-50%);
+  transition:all 1.2s ease-out;
+  pointer-events:none;
+}
+.gift-wrapper.opened .gift-glow{
+  width:300px;height:300px;
+  top:-60%;
+  opacity:0;
+  transition:all 1.5s ease-out;
+}
+
+/* Sparkles on open */
+.gift-sparkle{
+  position:absolute;
+  pointer-events:none;
+  font-size:1.2rem;
+  opacity:0;
+}
+.gift-wrapper.opened .gift-sparkle{
+  animation:sparkleOut 1.2s ease-out forwards;
+}
+@keyframes sparkleOut{
+  0%{opacity:1;transform:translate(0,0) scale(0.5);}
+  100%{opacity:0;transform:var(--sparkle-end) scale(1.2);}
+}
+
+.entrance-text{
+  font-family:'Ma Shan Zheng',cursive;
+  font-size:clamp(1.5rem,5.5vw,2.4rem);
+  color:rgba(255,220,180,0.9);text-align:center;
+  animation:gentlePulse 3s ease-in-out infinite;line-height:2;
+}
+.entrance-hint{
+  margin-top:1.5rem;font-family:'ZCOOL KuaiLe',cursive;
+  font-size:0.85rem;color:rgba(255,200,160,0.3);
+  animation:fadeLoop 2s ease-in-out infinite;
+}
+@keyframes gentlePulse{0%,100%{opacity:0.75;transform:scale(1);}50%{opacity:1;transform:scale(1.02);}}
+
+/* ========== Scene 1: Title ========== */
+.scene1-bg{background:radial-gradient(ellipse at 50% 40%,#301520 0%,#1a0a12 60%,#120808 100%);}
+.title-main{
+  font-family:'Ma Shan Zheng',cursive;
+  font-size:clamp(2.6rem,11vw,5.5rem);
+  background:linear-gradient(135deg,#ffd700 0%,#ff8c69 30%,#ff6b9d 60%,#ffd700 100%);
+  background-size:300% 300%;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:shimmer 4s ease-in-out infinite;
+  filter:drop-shadow(0 0 35px rgba(255,140,105,0.5));
+  opacity:0;text-align:center;line-height:1.3;
+}
+.title-main.show{animation:titleReveal 1.5s ease-out forwards,shimmer 4s ease-in-out infinite 1.5s;}
+@keyframes titleReveal{
+  0%{opacity:0;transform:translateY(40px) scale(0.8);}
+  60%{opacity:1;transform:translateY(-5px) scale(1.02);}
+  100%{opacity:1;transform:translateY(0) scale(1);}
+}
+.title-sub{
+  font-family:'ZCOOL KuaiLe',cursive;font-size:clamp(1rem,4vw,1.5rem);
+  color:rgba(255,200,160,0.7);margin-top:1.2rem;letter-spacing:0.4em;opacity:0;
+}
+.title-sub.show{animation:fadeInUp 1s ease-out 0.8s forwards;}
+.lantern-pair{position:absolute;top:0;width:100%;display:flex;justify-content:space-between;padding:0 1rem;pointer-events:none;}
+.lantern{animation:lanternSwing 3s ease-in-out infinite;transform-origin:top center;}
+.lantern:nth-child(2){animation-delay:0.6s;}
+.lantern-string{width:2px;height:25px;background:#ffc97a;margin:0 auto;}
+.lantern-body{
+  width:36px;height:46px;background:radial-gradient(ellipse,#ff4444,#cc1111);
+  border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 25px rgba(255,60,60,0.5),0 0 60px rgba(255,60,60,0.15);
+}
+.lantern-body span{font-family:'Ma Shan Zheng',cursive;color:#ffd700;font-size:1.1rem;font-weight:700;}
+.lantern-bottom{width:16px;height:5px;background:#ffc97a;margin:0 auto;border-radius:0 0 3px 3px;}
+.lantern-tassel{width:2px;height:14px;background:#ffc97a;margin:0 auto;}
+@keyframes lanternSwing{0%,100%{transform:rotate(-5deg);}50%{transform:rotate(5deg);}}
+
+/* ========== Scene 2: Card Carousel ========== */
+.scene2-bg{background:radial-gradient(ellipse at 50% 50%,#2a1420 0%,#1a0a12 60%,#120808 100%);padding:1.5rem;}
+.cards-header{
+  font-family:'Ma Shan Zheng',cursive;font-size:clamp(1.6rem,6.5vw,2.6rem);
+  color:rgba(255,200,160,0.9);margin-bottom:1.5rem;text-align:center;opacity:0;
+}
+.cards-header.show{animation:fadeInUp 1s ease-out forwards;}
+.carousel-wrapper{position:relative;width:100%;max-width:340px;aspect-ratio:3/4;perspective:800px;}
+.solo-card{
+  position:absolute;top:0;left:0;width:100%;height:100%;border-radius:20px;
+  opacity:0;transform:translateX(100%) rotateY(-15deg);
+  transition:all 0.8s cubic-bezier(0.4,0,0.2,1);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:2rem 1.5rem;overflow:hidden;cursor:pointer;
+}
+.solo-card.current{opacity:1;transform:translateX(0) rotateY(0);}
+.solo-card.gone{opacity:0;transform:translateX(-100%) rotateY(15deg);}
+
+.solo-card[data-idx="0"]{
+  background:linear-gradient(160deg,#3d1c0a 0%,#6b2f10 30%,#a0521a 60%,#c97830 100%);
+  border:1px solid rgba(255,180,80,0.2);box-shadow:0 8px 40px rgba(180,90,20,0.3),inset 0 1px 0 rgba(255,220,160,0.1);
+}
+.solo-card[data-idx="0"]::before{content:'';position:absolute;top:-30%;right:-20%;width:200px;height:200px;background:radial-gradient(circle,rgba(255,200,100,0.15),transparent 70%);border-radius:50%;}
+.solo-card[data-idx="0"] .card-emoji{font-size:3.5rem;margin-bottom:1rem;filter:drop-shadow(0 0 15px rgba(255,180,80,0.5));}
+.solo-card[data-idx="0"] .card-title{color:#ffd89e;}
+.solo-card[data-idx="0"] .card-line{background:linear-gradient(90deg,transparent,#ffd89e,transparent);}
+.solo-card[data-idx="0"] .card-body{color:rgba(255,235,210,0.9);}
+
+.solo-card[data-idx="1"]{
+  background:linear-gradient(160deg,#1a1035 0%,#2a1845 40%,#3d2060 70%,#2a1540 100%);
+  border:1px solid rgba(180,140,255,0.15);box-shadow:0 8px 40px rgba(80,40,140,0.3),inset 0 1px 0 rgba(200,180,255,0.08);
+}
+.solo-card[data-idx="1"]::before{content:'';position:absolute;top:10%;left:10%;width:180px;height:180px;background:radial-gradient(circle,rgba(180,140,255,0.08),transparent 70%);border-radius:50%;}
+.solo-card[data-idx="1"]::after{content:'';position:absolute;bottom:15%;right:8%;width:120px;height:120px;background:radial-gradient(circle,rgba(255,180,220,0.08),transparent 70%);border-radius:50%;}
+.solo-card[data-idx="1"] .card-emoji{font-size:3.5rem;margin-bottom:1rem;filter:drop-shadow(0 0 15px rgba(180,140,255,0.5));}
+.solo-card[data-idx="1"] .card-title{color:#d4c0ff;}
+.solo-card[data-idx="1"] .card-line{background:linear-gradient(90deg,transparent,#d4c0ff,transparent);}
+.solo-card[data-idx="1"] .card-body{color:rgba(230,220,255,0.9);}
+
+.solo-card[data-idx="2"]{
+  background:linear-gradient(160deg,#0d1a0a 0%,#1a3015 30%,#2a4520 60%,#1a3018 100%);
+  border:1px solid rgba(140,200,100,0.15);box-shadow:0 8px 40px rgba(40,80,30,0.3),inset 0 1px 0 rgba(180,230,140,0.08);
+}
+.solo-card[data-idx="2"]::before{content:'';position:absolute;bottom:-20%;left:-15%;width:200px;height:200px;background:radial-gradient(circle,rgba(140,200,100,0.1),transparent 70%);border-radius:50%;}
+.solo-card[data-idx="2"] .card-emoji{font-size:3.5rem;margin-bottom:1rem;filter:drop-shadow(0 0 15px rgba(140,200,100,0.5));}
+.solo-card[data-idx="2"] .card-title{color:#b8e0a0;}
+.solo-card[data-idx="2"] .card-line{background:linear-gradient(90deg,transparent,#b8e0a0,transparent);}
+.solo-card[data-idx="2"] .card-body{color:rgba(220,240,210,0.9);}
+
+.solo-card[data-idx="3"]{
+  background:linear-gradient(160deg,#2a0a18 0%,#4a1028 30%,#6b1840 60%,#4a1030 100%);
+  border:1px solid rgba(255,120,160,0.2);box-shadow:0 8px 40px rgba(120,30,60,0.3),inset 0 1px 0 rgba(255,180,200,0.08);
+}
+.solo-card[data-idx="3"]::before{content:'';position:absolute;top:-10%;right:-10%;width:180px;height:180px;background:radial-gradient(circle,rgba(255,120,160,0.1),transparent 70%);border-radius:50%;}
+.solo-card[data-idx="3"]::after{content:'';position:absolute;bottom:10%;left:5%;width:140px;height:140px;background:radial-gradient(circle,rgba(255,200,100,0.06),transparent 70%);border-radius:50%;}
+.solo-card[data-idx="3"] .card-emoji{font-size:3.5rem;margin-bottom:1rem;filter:drop-shadow(0 0 15px rgba(255,120,160,0.5));}
+.solo-card[data-idx="3"] .card-title{color:#ffb0c8;}
+.solo-card[data-idx="3"] .card-line{background:linear-gradient(90deg,transparent,#ffb0c8,transparent);}
+.solo-card[data-idx="3"] .card-body{color:rgba(255,230,235,0.9);}
+
+.card-emoji{animation:softFloat 3s ease-in-out infinite;}
+.card-title{font-family:'Ma Shan Zheng',cursive;font-size:clamp(1.5rem,6vw,2.2rem);margin-bottom:0.8rem;}
+.card-line{width:60%;height:1px;margin-bottom:1.2rem;opacity:0.5;}
+.card-body{font-family:'ZCOOL XiaoWei',serif;font-size:clamp(0.95rem,3.5vw,1.1rem);text-align:center;line-height:2;}
+.carousel-dots{display:flex;gap:0.6rem;margin-top:1.5rem;}
+.c-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,200,160,0.15);transition:all 0.5s;}
+.c-dot.active{background:rgba(255,180,120,0.8);box-shadow:0 0 10px rgba(255,180,120,0.4);width:24px;border-radius:4px;}
+.carousel-hint{margin-top:1rem;font-family:'ZCOOL KuaiLe',cursive;font-size:0.8rem;color:rgba(255,200,160,0.3);transition:opacity 0.5s;}
+
+/* ========== Scene 3: Envelope + Letter ========== */
+.scene3-bg{
+  background:radial-gradient(ellipse at 50% 50%,#2a1420 0%,#1a0a10 60%,#120808 100%);
+  overflow:hidden;
+}
+
+.envelope-wrap{
+  position:relative;max-width:280px;width:80%;
+  perspective:600px;cursor:pointer;
+  transition:all 1s cubic-bezier(0.4,0,0.2,1);
+}
+.envelope-wrap.vanish{
+  transform:scale(0.3) translateY(30px);
+  opacity:0;
+  pointer-events:none;
+}
+.envelope{
+  position:relative;width:100%;height:0;padding-bottom:65%;
+  background:linear-gradient(160deg,#8b5e3c,#a67c52);
+  border-radius:8px;
+  box-shadow:0 8px 30px rgba(60,30,10,0.4);
+  overflow:visible;transition:all 0.8s ease;
+}
+.envelope-flap{
+  position:absolute;top:0;left:0;width:100%;height:55%;
+  background:linear-gradient(160deg,#9b6e4c,#b08860);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  transform-origin:top center;
+  transition:transform 0.8s cubic-bezier(0.4,0,0.2,1);z-index:3;
+}
+.envelope-inner{
+  position:absolute;top:0;left:0;width:100%;height:55%;
+  background:linear-gradient(180deg,#6b4226,#5a3520);
+  clip-path:polygon(0 0,100% 0,50% 100%);z-index:1;
+}
+.envelope-seal{
+  position:absolute;top:35%;left:50%;transform:translate(-50%,-50%);
+  font-size:1.8rem;z-index:4;
+  filter:drop-shadow(0 0 10px rgba(255,80,80,0.5));transition:all 0.8s ease;
+}
+.envelope-bottom{
+  position:absolute;bottom:0;left:0;width:100%;height:55%;
+  background:linear-gradient(0deg,#7d5535,#8b5e3c);
+  clip-path:polygon(0 100%,100% 100%,50% 0);z-index:2;
+}
+.envelope-left{
+  position:absolute;top:0;left:0;width:52%;height:100%;
+  background:linear-gradient(90deg,#8b5e3c,#9b6e4c);
+  clip-path:polygon(0 0,100% 50%,0 100%);z-index:2;
+}
+.envelope-right{
+  position:absolute;top:0;right:0;width:52%;height:100%;
+  background:linear-gradient(270deg,#8b5e3c,#9b6e4c);
+  clip-path:polygon(100% 0,0 50%,100% 100%);z-index:2;
+}
+
+.envelope-label{
+  font-family:'ZCOOL KuaiLe',cursive;
+  font-size:clamp(1.1rem,4vw,1.4rem);
+  color:rgba(255,220,180,0.8);
+  margin-top:1.5rem;text-align:center;transition:opacity 0.5s;
+}
+.envelope-hint{
+  font-family:'ZCOOL KuaiLe',cursive;font-size:0.8rem;
+  color:rgba(255,200,160,0.3);margin-top:0.8rem;
+  animation:fadeLoop 2s ease-in-out infinite;transition:opacity 0.5s;
+}
+
+.envelope-wrap.opened .envelope-flap{transform:rotateX(-180deg);}
+.envelope-wrap.opened .envelope-seal{opacity:0;transform:translate(-50%,-50%) scale(0.5);}
+
+/* Letter centered in screen */
+.letter-paper{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(0.8);
+  width:calc(100% - 3rem);
+  max-width:340px;
+  max-height:calc(100vh - 4rem);
+  overflow-y:auto;
+  background:linear-gradient(160deg,rgba(55,25,25,0.96),rgba(35,12,18,0.97));
+  backdrop-filter:blur(14px);
+  border:1px solid rgba(255,180,120,0.15);
+  border-radius:16px;
+  padding:1.5rem 1.3rem;
+  box-shadow:0 8px 40px rgba(60,20,20,0.4);
+  z-index:5;
+  opacity:0;
+  pointer-events:none;
+  transition:all 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+.letter-paper.show{
+  opacity:1;
+  transform:translate(-50%,-50%) scale(1);
+  pointer-events:auto;
+}
+
+.letter-paper .lp-deco{text-align:center;font-size:1.3rem;margin-bottom:0.5rem;}
+.letter-paper .lp-title{
+  font-family:'ZCOOL KuaiLe',cursive;
+  font-size:clamp(1.1rem,4.5vw,1.5rem);text-align:center;
+  background:linear-gradient(135deg,#ffb07a,#ff8c9d);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:0.2rem;
+}
+.letter-paper .lp-date{
+  text-align:center;font-size:0.7rem;color:rgba(255,200,160,0.35);margin-bottom:1rem;
+}
+.letter-paper .lp-body{
+  font-family:'ZCOOL XiaoWei',serif;
+  font-size:clamp(0.82rem,3vw,0.92rem);
+  color:rgba(255,235,220,0.88);line-height:2.2;text-indent:2em;
+}
+.letter-paper .lp-body .cursor{
+  display:inline-block;width:2px;height:1em;
+  background:#ff8c69;vertical-align:text-bottom;
+  animation:cursorBlink 0.6s step-end infinite;
+}
+@keyframes cursorBlink{50%{opacity:0;}}
+.letter-paper .lp-sign{
+  font-family:'Ma Shan Zheng',cursive;text-align:right;margin-top:1rem;
+  color:#ffc97a;font-size:clamp(0.95rem,3.5vw,1.1rem);opacity:0;transition:opacity 1s;
+}
+.letter-paper .lp-sign.show{opacity:1;}
+
+/* ========== Scene 4: Finale ========== */
+.scene4-bg{background:radial-gradient(ellipse at 50% 50%,#301520 0%,#1a0a10 60%,#120808 100%);cursor:pointer;}
+.finale-heart{
+  font-size:clamp(5rem,18vw,9rem);animation:heartbeat 1.2s ease-in-out infinite;
+  filter:drop-shadow(0 0 40px rgba(255,107,157,0.6));cursor:pointer;user-select:none;-webkit-user-select:none;
+}
+@keyframes heartbeat{0%{transform:scale(1);}14%{transform:scale(1.18);}28%{transform:scale(1);}42%{transform:scale(1.12);}56%{transform:scale(1);}}
+.finale-names{
+  font-family:'Ma Shan Zheng',cursive;font-size:clamp(1.8rem,7vw,3rem);margin-top:1rem;
+  background:linear-gradient(135deg,#ffd700,#ff8c69,#ff6b9d,#ffd700);background-size:300% 300%;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:shimmer 3s ease-in-out infinite;opacity:0;
+}
+.finale-names.show{animation:fadeInUp 1s ease-out forwards,shimmer 3s ease-in-out infinite 1s;}
+.finale-year{
+  font-family:'ZCOOL KuaiLe',cursive;font-size:clamp(0.9rem,3.5vw,1.2rem);
+  color:rgba(255,200,160,0.55);margin-top:0.8rem;letter-spacing:0.2em;opacity:0;
+}
+.finale-year.show{animation:fadeInUp 1s ease-out 0.5s forwards;}
+.finale-tap{
+  position:absolute;bottom:2.5rem;font-family:'ZCOOL KuaiLe',cursive;
+  font-size:0.75rem;color:rgba(255,200,160,0.25);animation:fadeLoop 2s ease-in-out infinite;
+}
+
+/* Touch */
+.touch-ripple{
+  position:fixed;pointer-events:none;z-index:200;width:20px;height:20px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,180,120,0.35),transparent);
+  transform:scale(0);animation:rippleOut 0.6s ease-out forwards;
+}
+@keyframes rippleOut{to{transform:scale(4);opacity:0;}}
+.mini-heart{position:fixed;pointer-events:none;z-index:200;font-size:1rem;animation:miniHeartFloat 1.2s ease-out forwards;}
+@keyframes miniHeartFloat{
+  0%{opacity:1;transform:translateY(0) scale(0.5) rotate(0deg);}
+  100%{opacity:0;transform:translateY(-80px) scale(1.2) rotate(20deg);}
+}
+</style>
+</head>
+<body>
+
+<div class="stars-bg" id="starsBg"></div>
+<div class="petals-layer" id="petalsLayer"></div>
+<canvas id="mainCanvas"></canvas>
+
+<!-- Scene 0: Gift Box -->
+<div class="scene scene0 active" id="scene0" data-scene="0">
+  <div class="gift-wrapper" id="giftBox">
+    <div class="gift-glow"></div>
+    <div class="gift-bow">
+      <div class="bow-loop"></div>
+      <div class="bow-center"></div>
+    </div>
+    <div class="gift-lid"></div>
+    <div class="gift-box"></div>
+    <div class="gift-sparkle" style="top:20%;left:10%;--sparkle-end:translate(-40px,-60px);">✦</div>
+    <div class="gift-sparkle" style="top:10%;left:80%;--sparkle-end:translate(40px,-50px);">✨</div>
+    <div class="gift-sparkle" style="top:30%;left:90%;--sparkle-end:translate(50px,-30px);">💛</div>
+    <div class="gift-sparkle" style="top:5%;left:50%;--sparkle-end:translate(0,-70px);">⭐</div>
+    <div class="gift-sparkle" style="top:25%;left:20%;--sparkle-end:translate(-50px,-40px);">💕</div>
+  </div>
+  <div class="entrance-text">有一份小礼物<br>等宇宇来拆开呀~</div>
+  <div class="entrance-hint">戳一戳 💝</div>
+</div>
+
+<!-- Scene 1: Title -->
+<div class="scene scene1-bg" id="scene1" data-scene="1">
+  <div class="lantern-pair">
+    <div class="lantern"><div class="lantern-string"></div><div class="lantern-body"><span>福</span></div><div class="lantern-bottom"></div><div class="lantern-tassel"></div></div>
+    <div class="lantern"><div class="lantern-string"></div><div class="lantern-body"><span>春</span></div><div class="lantern-bottom"></div><div class="lantern-tassel"></div></div>
+  </div>
+  <div class="title-main" id="titleMain">宇宇<br>新年快乐</div>
+  <div class="title-sub" id="titleSub">✦ 马年大吉 · 岁岁平安 ✦</div>
+  <div class="scene-nav">轻触继续 ~</div>
+</div>
+
+<!-- Scene 2: Card Carousel -->
+<div class="scene scene2-bg" id="scene2" data-scene="2">
+  <div class="cards-header" id="cardsHeader">新一年的我们</div>
+  <div class="carousel-wrapper" id="carouselWrapper">
+    <div class="solo-card" data-idx="0">
+      <div class="card-emoji">🌅</div><div class="card-title">每一天</div><div class="card-line"></div>
+      <div class="card-body">想和你说早安安~<br>也想和你说晚安安~<br>中间的时光光<br>都想和你腻在一起</div>
+    </div>
+    <div class="solo-card" data-idx="1">
+      <div class="card-emoji">✨</div><div class="card-title">每一刻</div><div class="card-line"></div>
+      <div class="card-body">你在的时候呀<br>连空气都甜甜的~<br>平凡的日子<br>也变得亮晶晶 ✦</div>
+    </div>
+    <div class="solo-card" data-idx="2">
+      <div class="card-emoji">🌿</div><div class="card-title">每一步</div><div class="card-line"></div>
+      <div class="card-body">未来的路长长的<br>但只要牵着你的小手手<br>每一步<br>都是最美的风景呀~</div>
+    </div>
+    <div class="solo-card" data-idx="3">
+      <div class="card-emoji">💕</div><div class="card-title">每一年</div><div class="card-line"></div>
+      <div class="card-body">新的一年呀<br>三百六十五天天<br>我都在你身边边<br>做你最暖的小依靠 🤗</div>
+    </div>
+  </div>
+  <div class="carousel-dots" id="carouselDots">
+    <div class="c-dot active" data-dot="0"></div><div class="c-dot" data-dot="1"></div>
+    <div class="c-dot" data-dot="2"></div><div class="c-dot" data-dot="3"></div>
+  </div>
+  <div class="carousel-hint" id="carouselHint">戳戳看~ →</div>
+</div>
+
+<!-- Scene 3: Envelope + Letter -->
+<div class="scene scene3-bg" id="scene3" data-scene="3">
+  <div class="envelope-wrap" id="envelopeWrap">
+    <div class="envelope">
+      <div class="envelope-inner"></div>
+      <div class="envelope-flap"></div>
+      <div class="envelope-seal">❤️</div>
+      <div class="envelope-left"></div>
+      <div class="envelope-right"></div>
+      <div class="envelope-bottom"></div>
+    </div>
+  </div>
+  <div class="envelope-label" id="envLabel">来自睿睿的信信 💌</div>
+  <div class="envelope-hint" id="envHint">戳一戳~</div>
+  <div class="letter-paper" id="letterPaper">
+    <div class="lp-deco">🐾💕🐾</div>
+    <div class="lp-title">给宇宇的小情书书</div>
+    <div class="lp-date">2026 · 农历新年</div>
+    <div class="lp-body" id="letterText"></div>
+    <div class="lp-sign" id="letterSign">—— 你的小睿睿 🤗</div>
+  </div>
+</div>
+
+<!-- Scene 4: Finale -->
+<div class="scene scene4-bg" id="scene4" data-scene="4">
+  <div class="finale-heart" id="finaleHeart">❤️</div>
+  <div class="finale-names" id="finaleNames">睿睿 ♥ 宇宇</div>
+  <div class="finale-year" id="finaleYear">2026 · 新的一年 · 都牛逼</div>
+  <div class="finale-tap">戳戳屏幕放小烟花~ ✨</div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+
+/* Stars */
+(function(){
+  const c=$('#starsBg'),cols=['#fff5e0','#ffe0c0','#ffd4b0','#ffe8d0','#fff'];
+  for(let i=0;i<60;i++){
+    const s=document.createElement('div');s.className='star';
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${Math.random()*2+1}px;height:${Math.random()*2+1}px;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${Math.random()*3+2}s;animation-delay:${Math.random()*3}s;`;
+    c.appendChild(s);
+  }
+})();
+
+/* Petals */
+(function(){
+  const c=$('#petalsLayer'),cols=['#ff8c69','#ffb07a','#ff6b9d','#ffc0a0','#ff85a2'];
+  for(let i=0;i<10;i++){
+    const p=document.createElement('div');p.className='petal';const sz=Math.random()*7+5;
+    p.style.cssText=`left:${Math.random()*100}%;width:${sz}px;height:${sz}px;background:${cols[i%cols.length]};animation-duration:${Math.random()*10+12}s;animation-delay:${Math.random()*14}s;`;
+    c.appendChild(p);
+  }
+})();
+
+/* Touch effects */
+document.addEventListener('click',e=>{
+  const r=document.createElement('div');r.className='touch-ripple';
+  r.style.left=(e.clientX-10)+'px';r.style.top=(e.clientY-10)+'px';
+  document.body.appendChild(r);setTimeout(()=>r.remove(),600);
+  for(let i=0;i<3;i++){
+    const h=document.createElement('div');h.className='mini-heart';
+    h.textContent=['♥','❤','💕'][i];
+    h.style.left=(e.clientX+Math.random()*40-20)+'px';
+    h.style.top=(e.clientY+Math.random()*20-10)+'px';
+    h.style.fontSize=(0.7+Math.random()*0.5)+'rem';
+    h.style.color=['#ff8c69','#ffd700','#ff6b9d'][i];
+    document.body.appendChild(h);setTimeout(()=>h.remove(),1200);
+  }
+});
+
+/* Heart Fireworks */
+const canvas=$('#mainCanvas'),ctx=canvas.getContext('2d');
+let cw,ch;const hParts=[],rockets=[];
+function resizeCanvas(){cw=canvas.width=innerWidth;ch=canvas.height=innerHeight;}
+resizeCanvas();addEventListener('resize',resizeCanvas);
+
+function heartShape(t){return{x:16*Math.pow(Math.sin(t),3),y:-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))};}
+function launchHeart(tx,ty){rockets.push({x:tx+Math.random()*30-15,y:ch,tx,ty,speed:6+Math.random()*3,trail:[],hue:Math.random()*60+330});}
+function explodeHeart(x,y,hue){
+  const cols=[`hsl(${hue},100%,70%)`,`hsl(${(hue+20)%360},100%,65%)`,'#ff8c69','#ff6b9d','#ffd700','#ffb07a','#ff3366'];
+  for(let i=0;i<50;i++){const t=(i/50)*Math.PI*2,h=heartShape(t),sp=3+Math.random()*2;hParts.push({x,y,vx:h.x*sp*0.15+Math.random()*0.5-0.25,vy:h.y*sp*0.15+Math.random()*0.5-0.25,alpha:1,decay:0.008+Math.random()*0.008,color:cols[Math.floor(Math.random()*cols.length)],size:Math.random()*2.5+1.5,gravity:0.02});}
+  for(let i=0;i<25;i++){const a=Math.random()*Math.PI*2,sp=Math.random()*4+1;hParts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,alpha:1,decay:0.015+Math.random()*0.01,color:cols[Math.floor(Math.random()*cols.length)],size:Math.random()*1.5+0.5,gravity:0.03});}
+}
+function animateCanvas(){
+  ctx.globalCompositeOperation='destination-out';ctx.fillStyle='rgba(0,0,0,0.12)';ctx.fillRect(0,0,cw,ch);ctx.globalCompositeOperation='lighter';
+  for(let i=rockets.length-1;i>=0;i--){
+    const r=rockets[i];r.trail.push({x:r.x,y:r.y});if(r.trail.length>10)r.trail.shift();
+    const dx=r.tx-r.x,dy=r.ty-r.y,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<12){explodeHeart(r.x,r.y,r.hue);rockets.splice(i,1);continue;}
+    const a=Math.atan2(dy,dx);r.x+=Math.cos(a)*r.speed;r.y+=Math.sin(a)*r.speed;
+    for(let j=0;j<r.trail.length;j++){ctx.globalAlpha=(j/r.trail.length)*0.35;ctx.fillStyle=`hsl(${r.hue},100%,70%)`;ctx.beginPath();ctx.arc(r.trail[j].x,r.trail[j].y,1.5,0,Math.PI*2);ctx.fill();}
+    ctx.globalAlpha=1;ctx.fillStyle='#ffe0c0';ctx.beginPath();ctx.arc(r.x,r.y,2,0,Math.PI*2);ctx.fill();
+  }
+  for(let i=hParts.length-1;i>=0;i--){
+    const p=hParts[i];p.vy+=p.gravity;p.x+=p.vx;p.y+=p.vy;p.vx*=0.99;p.alpha-=p.decay;
+    if(p.alpha<=0){hParts.splice(i,1);continue;}
+    ctx.globalAlpha=p.alpha;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+  }
+  ctx.globalAlpha=1;requestAnimationFrame(animateCanvas);
+}
+animateCanvas();
+function burstFireworks(cx,cy,n){for(let i=0;i<n;i++){setTimeout(()=>{launchHeart(cx+Math.random()*cw*0.5-cw*0.25,cy*0.3+Math.random()*ch*0.3);},i*250);}}
+
+/* Scene Management */
+let cur=0,total=5,transitioning=false;
+function goTo(n){
+  if(transitioning||n===cur||n<0||n>=total)return;
+  transitioning=true;
+  const old=$(`[data-scene="${cur}"]`),neo=$(`[data-scene="${n}"]`);
+  old.classList.add('leaving');old.classList.remove('active');
+  neo.classList.add('active');
+  setTimeout(()=>{old.classList.remove('leaving');transitioning=false;onEnter(n);},1200);
+  cur=n;
+}
+function onEnter(n){
+  if(n===1){burstFireworks(cw/2,ch/2,5);setTimeout(()=>$('#titleMain').classList.add('show'),300);setTimeout(()=>$('#titleSub').classList.add('show'),1000);}
+  if(n===2){setTimeout(()=>{$('#cardsHeader').classList.add('show');showCard(0);},300);}
+  if(n===4){burstFireworks(cw/2,ch*0.3,6);setTimeout(()=>$('#finaleNames').classList.add('show'),500);setTimeout(()=>$('#finaleYear').classList.add('show'),1000);}
+}
+
+/* Scene 0: Gift box click → open → transition */
+let giftOpened=false;
+$('#scene0').addEventListener('click',()=>{
+  if(giftOpened)return;
+  giftOpened=true;
+  $('#giftBox').classList.add('opened');
+  burstFireworks(cw/2,ch*0.35,4);
+  setTimeout(()=>goTo(1),1800);
+});
+
+/* Scene 1 → 2 */
+$('#scene1').addEventListener('click',e=>{if(!e.target.closest('.lantern'))goTo(2);});
+
+/* Card Carousel */
+let cardIdx=-1;const cards=$$('.solo-card'),dots=$$('.c-dot');
+function showCard(idx){
+  cards.forEach((c,i)=>{c.classList.remove('current','gone');if(i<idx)c.classList.add('gone');else if(i===idx)c.classList.add('current');});
+  dots.forEach((d,i)=>{d.classList.toggle('active',i===idx);});
+  cardIdx=idx;
+  const rect=cards[idx].getBoundingClientRect();
+  explodeHeart(rect.left+rect.width/2,rect.top+rect.height/2,330+idx*20);
+  if(idx>=3)setTimeout(()=>{$('#carouselHint').textContent='继续~ →';},500);
+}
+$('#carouselWrapper').addEventListener('click',()=>{if(cardIdx<3)showCard(cardIdx+1);else goTo(3);});
+let cTouchX=0;
+$('#carouselWrapper').addEventListener('touchstart',e=>{cTouchX=e.touches[0].clientX;},{passive:true});
+$('#carouselWrapper').addEventListener('touchend',e=>{const dx=cTouchX-e.changedTouches[0].clientX;if(dx>40){if(cardIdx<3)showCard(cardIdx+1);else goTo(3);}},{passive:true});
+
+/* Scene 3: Envelope interaction */
+let envOpened=false,letterDone=false;
+$('#envelopeWrap').addEventListener('click',()=>{
+  if(envOpened)return;
+  envOpened=true;
+  $('#envelopeWrap').classList.add('opened');
+  $('#envLabel').style.opacity='0';
+  $('#envHint').style.opacity='0';
+  burstFireworks(cw/2,ch*0.4,3);
+  setTimeout(()=>{
+    $('#envelopeWrap').classList.add('vanish');
+  },800);
+  setTimeout(()=>{
+    $('#letterPaper').classList.add('show');
+    startTypewriter();
+  },1500);
+});
+
+$('#scene3').addEventListener('click',e=>{
+  if(e.target.closest('#envelopeWrap'))return;
+  if(e.target.closest('#letterPaper'))return;
+  if(letterDone)goTo(4);
+});
+
+/* Scene 4 */
+$('#scene4').addEventListener('click',e=>{
+  launchHeart(e.clientX+Math.random()*60-30,e.clientY*0.3+Math.random()*ch*0.2);
+  launchHeart(e.clientX+Math.random()*80-40,e.clientY*0.2+Math.random()*ch*0.25);
+});
+
+/* Typewriter */
+const letterContent=`亲爱的宇宇：
+
+新年快乐呀~！写这封信信的时候，窗外正是新年，我们正在刚开始长达八天的异地恋，但是我满脑子都是你的小笑脸嘿嘿。
+
+谢谢你出现在我的生命里呀，让普通的每一天都变得特别特别。你的笑容是我见过最好看的风景景，你的声音是我听过最甜甜的旋律~
+
+新的一年，我要继续做那个让你开心心的人！陪你看春天的小花花，吹夏天的晚风风，踩秋天的落叶叶，冬天给你暖手手。
+
+未来365天，我都在哦。不只是这一年，是往后每一年年，我都想和你黏在一起~
+
+超爱你的，永远永远！`;
+
+let twStarted=false;
+function startTypewriter(){
+  if(twStarted)return;twStarted=true;
+  const el=$('#letterText');let i=0;
+  (function type(){
+    if(i<=letterContent.length){
+      el.innerHTML=letterContent.substring(0,i).replace(/\n/g,'<br>')+'<span class="cursor"></span>';
+      const c=letterContent[i-1];
+      const d=c==='\n'?260:(c==='，'||c==='。'||c==='！'||c==='：'||c==='；')?90:35;
+      i++;setTimeout(type,d);
+    }else{
+      el.innerHTML=letterContent.replace(/\n/g,'<br>');
+      $('#letterSign').classList.add('show');letterDone=true;
+    }
+  })();
+}
+
+/* Swipe */
+let touchY=0;
+document.addEventListener('touchstart',e=>{touchY=e.touches[0].clientY;},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(e.target.closest('#carouselWrapper')||e.target.closest('#envelopeWrap'))return;
+  const dy=touchY-e.changedTouches[0].clientY;
+  if(dy>60){
+    if(cur===0&&!giftOpened){giftOpened=true;$('#giftBox').classList.add('opened');burstFireworks(cw/2,ch*0.35,4);setTimeout(()=>goTo(1),1800);}
+    else if(cur===1)goTo(2);
+    else if(cur===3&&letterDone)goTo(4);
+  }
+},{passive:true});
+</script>
+</body>
+</html>
